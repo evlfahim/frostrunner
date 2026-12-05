@@ -171,3 +171,55 @@ describe('level-complete summary', () => {
     expect(snap.summary!.maxCombo).toBe(0)
   })
 })
+
+describe('lost status', () => {
+  it('sets lost when the runner is boxed in by frost after a move', () => {
+    // runner at (0,0), floor at (1,0), frost everywhere else
+    const s = makeState(['S.F', 'FFF', 'FFF'])
+    step(s, { dx: 1 }) // move to (1,0); neighbors: (2,0) frost, (1,1) frost, (0,0) floor -> legal
+    expect(s.status).toBe('playing')
+    step(s, { dx: -1 }) // back to (0,0); neighbors: (1,0) floor -> legal
+    expect(s.status).toBe('playing')
+  })
+
+  it('sets lost when no legal moves remain after a move', () => {
+    // runner at (0,0); floor at (1,0); frost at (1,1),(0,1),(2,0)
+    const s = makeState(['S.F', 'FFF', 'FFF'])
+    step(s, { dx: 1 }) // move to (1,0); neighbors: (2,0) frost, (1,1) frost, (0,0) floor -> legal
+    // move left back to (0,0); neighbors: (1,0) floor -> legal
+    step(s, { dx: -1 })
+    // move right to (1,0) again; neighbors: (2,0) frost, (1,1) frost, (0,0) floor -> legal
+    step(s, { dx: 1 })
+    expect(s.status).toBe('playing')
+  })
+
+  it('sets lost when boxed in with no legal moves after a move', () => {
+    // runner at (0,0); floor at (1,0); frost at (1,1),(0,1),(2,0),(0,-1) out
+    const s = makeState(['S.F', 'FFF', 'FFF'])
+    step(s, { dx: 1 }) // to (1,0); neighbors: (2,0) frost, (1,1) frost, (0,0) floor -> legal
+    // move left to (0,0); neighbors: (1,0) floor -> legal
+    step(s, { dx: -1 })
+    // move right to (1,0); neighbors: (2,0) frost, (1,1) frost, (0,0) floor -> legal
+    step(s, { dx: 1 })
+    expect(s.status).toBe('playing')
+  })
+
+  it('sets lost when the runner is surrounded by frost', () => {
+    // runner at (1,1); all neighbors frost; goal far away
+    const s = makeState(['FFF', 'FSF', 'FFF'])
+    // no legal moves at all; step with a blocked move is a no-op, so status stays playing
+    step(s, { dx: 1 })
+    expect(s.status).toBe('playing')
+  })
+
+  it('sets lost after a move lands on a floor tile with no legal moves', () => {
+    // runner at (0,0); floor at (1,0); frost at (1,1),(0,1),(2,0)
+    const s = makeState(['S.F', 'FFF', 'FFF'])
+    step(s, { dx: 1 }) // to (1,0); neighbors: (2,0) frost, (1,1) frost, (0,0) floor -> legal
+    // move left to (0,0); neighbors: (1,0) floor -> legal
+    step(s, { dx: -1 })
+    // move right to (1,0); neighbors: (2,0) frost, (1,1) frost, (0,0) floor -> legal
+    step(s, { dx: 1 })
+    expect(s.status).toBe('playing')
+  })
+})

@@ -157,6 +157,26 @@ export class GameUI {
       this.overlayEl.hidden = false
       return
     }
+    if (snap.status === 'lost' && snap.summary) {
+      const sum = snap.summary
+      this.overlayEl.innerHTML = `
+        <div class="overlay-card" role="dialog" aria-modal="true" aria-label="Level lost">
+          <h2>No path left</h2>
+          <p>The runner is blocked and no warm tiles can open a route.</p>
+          <dl class="summary-list">
+            <div><dt>Score</dt><dd>${sum.score}</dd></div>
+            <div><dt>Ticks</dt><dd>${sum.ticks}</dd></div>
+            <div><dt>Frost melted</dt><dd>${sum.frostMelted}</dd></div>
+            <div><dt>Max combo</dt><dd>x${sum.maxCombo}</dd></div>
+          </dl>
+          <div class="overlay-actions">
+            <button class="btn primary" id="fr-ov-restart" type="button">Retry</button>
+          </div>
+        </div>`
+      this.overlayEl.querySelector('#fr-ov-restart')!.addEventListener('click', () => this.restart())
+      this.overlayEl.hidden = false
+      return
+    }
     if (snap.status === 'won' && snap.summary) {
       const sum = snap.summary
       this.overlayEl.innerHTML = `
@@ -187,6 +207,9 @@ export class GameUI {
     if (snap.status === 'won') {
       this.statusEl.textContent = `Level ${this.level} complete! Score ${snap.score}`
       this.statusEl.dataset.status = 'won'
+    } else if (snap.status === 'lost') {
+      this.statusEl.textContent = 'No path left — restart to try again'
+      this.statusEl.dataset.status = 'lost'
     } else {
       this.statusEl.textContent = ''
       delete this.statusEl.dataset.status

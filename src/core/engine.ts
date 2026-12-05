@@ -90,6 +90,15 @@ function meltAdjacentFrost(state: GameState, x: number, y: number): number {
   return melted
 }
 
+function hasLegalMove(state: GameState): boolean {
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+  for (const [dx, dy] of dirs) {
+    const t = tileAt(state.grid, state.runner.x + dx, state.runner.y + dy)
+    if (t && t.type !== 'frost') return true
+  }
+  return false
+}
+
 /** Advance the game one tick. Returns the (mutated) state for convenience. */
 export function step(state: GameState, input: StepInput = {}): GameState {
   if (state.status !== 'playing') return state
@@ -132,6 +141,9 @@ export function step(state: GameState, input: StepInput = {}): GameState {
   if (target.type === 'goal') {
     state.status = 'won'
     state.score += 100
+  } else if (state.status === 'playing' && !hasLegalMove(state)) {
+    // No legal moves remain: heat/path exhausted -> lost
+    state.status = 'lost'
   }
 
   return state
@@ -165,6 +177,6 @@ export function snapshot(state: GameState) {
       tiles: state.grid.tiles.map((t) => ({ ...t })),
     },
     frostMelted: state.frostMelted,
-    summary: state.status === 'won' ? buildSummary(state) : null,
+    summary: state.status !== 'playing' ? buildSummary(state) : null,
   }
 }
