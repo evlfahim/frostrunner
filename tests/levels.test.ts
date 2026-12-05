@@ -80,3 +80,15 @@ describe('best-run persistence', () => {
     expect(saveBestRun(null, { score: 1, ticks: 1, level: 1, seed: 1, date: '' }).score).toBe(1)
   })
 })
+
+describe('solvability', () => {
+  it('generates solvable levels for levels 1-20 (seed 7)', { timeout: 120000 }, async () => {
+    const { generateLevel, isSolvable } = await import('../src/core/levels')
+    for (let lvl = 1; lvl <= 20; lvl++) {
+      const spec = generateLevel(7, lvl)
+      const mid = Math.floor(spec.height / 2)
+      expect(spec.grid.tiles[mid * spec.width].type).not.toBe('frost')
+      expect(isSolvable(spec.grid, 0, mid)).toBe(true)
+    }
+  })
+})

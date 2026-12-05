@@ -24,7 +24,7 @@ export {
   HEAT_DECAY,
 } from './engine'
 
-export { generateLevel, createLevelGame } from './levels'
+export { generateLevel, createLevelGame, isSolvable } from './levels'
 export type { LevelSpec } from './levels'
 
 export { loadBestRun, saveBestRun, BEST_RUN_KEY } from './persistence'
