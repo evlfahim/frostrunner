@@ -29,7 +29,7 @@ Expose src/core as a framework-free module with a small API (createGame, step, i
 - [x] 1. Set up project: npm create vite@latest frost-runner -- --template vanilla-ts; add vitest and run npm test
 - [x] 2. Create src/core/types.ts and src/core/engine.ts with seeded RNG, grid state, frost/warm tiles, and step()
 - [x] 3. Write failing tests for frost blocking, warm melting, movement, and score; run npm test
-- [ ] 4. Implement engine until tests pass; run npm test
+- [x] 4. Implement engine until tests pass; run npm test
 - [ ] 5. Add heat meter, combo, and level-complete state; run npm test
 - [ ] 6. Build Vite UI in src/ui that renders core snapshots and forwards keyboard/touch input
 - [ ] 7. Add seeded procedural level generation and best-run localStorage persistence
