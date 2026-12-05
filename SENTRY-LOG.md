@@ -1,0 +1,1 @@
+- 2026-12-05 04:06 Step 1 done: Scaffolded FrostRunner with npm create vite@latest (vanilla-ts) into /work/frostrunner, installed dependencies plus vitest, added "test": "vitest run" script and a smoke test. npm test passes (1 test) and npm run build succeeds.
