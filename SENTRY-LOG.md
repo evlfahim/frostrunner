@@ -18,3 +18,4 @@
 - 2026-12-05 04:57 Step 14 attempt 2 not finished: the model stopped using the tools
 - 2026-12-05 04:57 Claude Code couldn't help with step 14: Failed to authenticate: OAuth session expired and could not be refreshed
 - 2026-12-05 05:08 Step 14 attempt 3 not finished: the model stopped using the tools
+- 2026-12-05 05:08 Step 14 was too big; split into: Wire 'lost' status on heat exhaustion: in src/core/engine.ts set status='lost' when heat meter hits zero (or is exhausted), add a failing test in tests/, run npm test | Wire 'lost' status on no-move deadlock: set status='lost' when the runner has no valid moves (all adjacent tiles frost/blocked), add a test, run npm test | Verify UI renders the 'lost' state and run npm test && npm run build

@@ -39,5 +39,7 @@ Expose src/core as a framework-free module with a small API (createGame, step, i
 - [x] 11. Write README with how to run locally, how to test, and how to wrap the core as a plugin
 - [x] 12. Add a solvability check in generateLevel (BFS over grid+runner+triggered states) and regenerate/retry the seed until the level is solvable
 - [x] 13. Ensure the start tile is always floor (not frost) and verify the goal is reachable through non-frost tiles before accepting a level
-- [ ] 14. Remove or wire up the dead 'lost' status (e.g., set it on heat exhaustion or no-move deadlock)
-- [ ] 15. Document no-input step() behavior and combo reset rules in the README
+- [ ] 14. Wire 'lost' status on heat exhaustion: in src/core/engine.ts set status='lost' when heat meter hits zero (or is exhausted), add a failing test in tests/, run npm test
+- [ ] 15. Wire 'lost' status on no-move deadlock: set status='lost' when the runner has no valid moves (all adjacent tiles frost/blocked), add a test, run npm test
+- [ ] 16. Verify UI renders the 'lost' state and run npm test && npm run build
+- [ ] 17. Document no-input step() behavior and combo reset rules in the README
