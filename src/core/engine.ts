@@ -111,11 +111,13 @@ export function step(state: GameState, input: StepInput = {}): GameState {
   const target = tileAt(state.grid, nx, ny)
 
   if (target && target.type === 'frost') {
-    // Frost blocks movement; no tick advance
+    // Frost blocks movement; no tick advance. If no legal moves remain, the runner is deadlocked.
+    if (!hasLegalMove(state)) state.status = 'lost'
     return state
   }
   if (!target) {
     // Out of bounds: stay, count as a lost move? Just no-op.
+    if (!hasLegalMove(state)) state.status = 'lost'
     return state
   }
 

@@ -207,9 +207,9 @@ describe('lost status', () => {
   it('sets lost when the runner is surrounded by frost', () => {
     // runner at (1,1); all neighbors frost; goal far away
     const s = makeState(['FFF', 'FSF', 'FFF'])
-    // no legal moves at all; step with a blocked move is a no-op, so status stays playing
+    // no legal moves at all; blocked step sets lost
     step(s, { dx: 1 })
-    expect(s.status).toBe('playing')
+    expect(s.status).toBe('lost')
   })
 
   it('sets lost after a move lands on a floor tile with no legal moves', () => {
@@ -221,6 +221,21 @@ describe('lost status', () => {
     // move right to (1,0); neighbors: (2,0) frost, (1,1) frost, (0,0) floor -> legal
     step(s, { dx: 1 })
     expect(s.status).toBe('playing')
+  })
+})
+
+describe('no-move deadlock', () => {
+  it('sets lost when a blocked move leaves no legal moves', () => {
+    // runner at (0,0); only neighbor is frost; no other floor
+    const s = makeState(['SF', 'F'])
+    step(s, { dx: 1 }) // blocked; no legal moves
+    expect(s.status).toBe('lost')
+  })
+
+  it('sets lost when out-of-bounds move leaves no legal moves', () => {
+    const s = makeState(['S'])
+    step(s, { dx: -1 })
+    expect(s.status).toBe('lost')
   })
 })
 
