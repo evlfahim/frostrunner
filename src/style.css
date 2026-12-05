@@ -5,9 +5,10 @@
   --text: #e6edf7;
   --text-dim: #93a1b8;
   --floor: #22304a;
-  --frost: #7fd4ff;
-  --warm: #ffb347;
-  --goal: #7dffa8;
+  /* Okabe-Ito color-blind-safe palette */
+  --frost: #56b4e9;
+  --warm: #e69f00;
+  --goal: #009e73;
   --runner: #ffffff;
   --accent: #ffb347;
   --heat-fill: linear-gradient(90deg, #ffb347, #ff6b4a);
@@ -107,10 +108,15 @@ body {
   justify-content: center;
   transition: background 120ms ease;
 }
-.tile-frost { background: var(--frost); box-shadow: inset 0 0 0 2px rgba(255,255,255,0.35); }
-.tile-warm { background: var(--warm); }
+.tile-frost {
+  background: repeating-linear-gradient(45deg, var(--frost) 0 6px, #3a8fc4 6px 12px);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.35);
+}
+.tile-warm {
+  background: radial-gradient(circle at 50% 50%, #f0c060 0 30%, var(--warm) 32% 100%);
+}
 .tile-warm.triggered { background: #6b4a2a; opacity: 0.7; }
-.tile-goal { background: var(--goal); box-shadow: 0 0 12px rgba(125,255,168,0.5); }
+.tile-goal { background: var(--goal); box-shadow: 0 0 12px rgba(0,158,115,0.6); }
 .tile.runner { outline: 2px solid var(--runner); outline-offset: -2px; }
 .runner-dot {
   width: 55%;
@@ -153,6 +159,13 @@ body {
   color: var(--text-dim);
   font-size: 0.85rem;
   margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 @media (max-width: 560px) {
