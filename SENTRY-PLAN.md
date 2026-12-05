@@ -31,7 +31,7 @@ Expose src/core as a framework-free module with a small API (createGame, step, i
 - [x] 3. Write failing tests for frost blocking, warm melting, movement, and score; run npm test
 - [x] 4. Implement engine until tests pass; run npm test
 - [x] 5. Add heat meter, combo, and level-complete state; run npm test
-- [ ] 6. Build Vite UI in src/ui that renders core snapshots and forwards keyboard/touch input
+- [x] 6. Build Vite UI in src/ui that renders core snapshots and forwards keyboard/touch input
 - [ ] 7. Add seeded procedural level generation and best-run localStorage persistence
 - [ ] 8. Add pause, restart, and summary overlay; run npm run build
 - [ ] 9. Add color-blind-safe palette and reduced-motion support; run npm test
