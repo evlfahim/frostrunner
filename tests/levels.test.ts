@@ -89,6 +89,8 @@ describe('solvability', () => {
       const mid = Math.floor(spec.height / 2)
       expect(spec.grid.tiles[mid * spec.width].type).not.toBe('frost')
       expect(isSolvable(spec.grid, 0, mid)).toBe(true)
+      const { isGoalReachableStatic } = await import('../src/core/levels')
+      expect(isGoalReachableStatic(spec.grid, 0, mid)).toBe(true)
     }
   })
 })

@@ -28,6 +28,33 @@ function decode(s: string): Tile[] {
   return tiles
 }
 
+/** Static check: goal reachable through non-frost tiles (ignoring warm melting). */
+export function isGoalReachableStatic(grid: Grid, startX: number, startY: number): boolean {
+  const { width, height } = grid
+  const goalX = width - 1
+  const goalY = Math.floor(height / 2)
+  const visited = new Set<number>([startY * width + startX])
+  const queue = [startY * width + startX]
+  let head = 0
+  while (head < queue.length) {
+    const cur = queue[head++]
+    const cx = cur % width
+    const cy = Math.floor(cur / width)
+    if (cx === goalX && cy === goalY) return true
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const nx = cx + dx
+      const ny = cy + dy
+      if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue
+      const idx = ny * width + nx
+      if (visited.has(idx)) continue
+      if (grid.tiles[idx].type === 'frost') continue
+      visited.add(idx)
+      queue.push(idx)
+    }
+  }
+  return false
+}
+
 /**
  * BFS over (runner position, grid with triggered flags) states.
  * Returns true if the goal tile is reachable from the start.
@@ -104,7 +131,7 @@ export function generateLevel(seed: number, level: number): LevelSpec {
     if (grid.tiles[startIdx].type === 'frost') {
       grid.tiles[startIdx] = { type: 'floor', triggered: false }
     }
-    if (isSolvable(grid, 0, mid)) {
+    if (isGoalReachableStatic(grid, 0, mid) && isSolvable(grid, 0, mid)) {
       return { seed: levelSeed, level: lvl, width, height, grid }
     }
   }
