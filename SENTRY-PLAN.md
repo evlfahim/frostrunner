@@ -26,7 +26,7 @@ Plain web app: TypeScript + Vite + Vitest, no paid services; core logic in src/c
 Expose src/core as a framework-free module with a small API (createGame, step, input, snapshot); wrap it as a browser plugin, game-jam module, or Node/CLI runner without touching rendering.
 
 ## Steps
-- [ ] 1. Set up project: npm create vite@latest frost-runner -- --template vanilla-ts; add vitest and run npm test
+- [x] 1. Set up project: npm create vite@latest frost-runner -- --template vanilla-ts; add vitest and run npm test
 - [ ] 2. Create src/core/types.ts and src/core/engine.ts with seeded RNG, grid state, frost/warm tiles, and step()
 - [ ] 3. Write failing tests for frost blocking, warm melting, movement, and score; run npm test
 - [ ] 4. Implement engine until tests pass; run npm test
