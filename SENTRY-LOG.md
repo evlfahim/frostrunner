@@ -16,3 +16,5 @@
 - 2026-12-05 04:31 Step 13 done: Step 13 done: added isGoalReachableStatic (BFS through non-frost tiles) to src/core/levels.ts; generateLevel now requires both static goal reachability and full warm-melting BFS solvability before accepting a level (start tile already forced to floor). Exported isGoalReachableStatic from plugin entry. Test now asserts static reachability for levels 1-20 (seed 7). 34/34 tests pass.
 - 2026-12-05 04:43 Step 14 attempt 1 not finished: the model stopped using the tools
 - 2026-12-05 04:57 Step 14 attempt 2 not finished: the model stopped using the tools
+- 2026-12-05 04:57 Claude Code couldn't help with step 14: Failed to authenticate: OAuth session expired and could not be refreshed
+- 2026-12-05 05:08 Step 14 attempt 3 not finished: the model stopped using the tools
