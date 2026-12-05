@@ -18,7 +18,7 @@ function makeState(tiles: string[][], seed = 1): GameState {
       else grid.tiles.push({ type: 'floor', triggered: false })
     }
   }
-  return { seed, grid, runner, tick: 0, score: 0, heat: 0, combo: 0, status: 'playing', frostMelted: 0 }
+  return { seed, grid, runner, tick: 0, score: 0, heat: 0, combo: 0, maxCombo: 0, status: 'playing', frostMelted: 0 }
 }
 
 describe('movement', () => {
@@ -63,8 +63,9 @@ describe('warm melting', () => {
     expect(s.runner).toEqual({ x: 2, y: 0 })
     expect(s.frostMelted).toBe(1)
     expect(s.grid.tiles[1 * 3 + 2].type).toBe('floor')
-    expect(s.heat).toBe(1)
+    expect(s.heat).toBe(25)
     expect(s.combo).toBe(1)
+    expect(s.maxCombo).toBe(1)
     expect(s.score).toBe(1 + 1 + 10)
   })
 
@@ -124,5 +125,49 @@ describe('seeded generation', () => {
     snap.grid.tiles[0].type = 'warm'
     expect(s.runner.x).toBe(0)
     expect(s.grid.tiles[0].type).toBe(origType)
+  })
+})
+
+describe('heat meter and combo', () => {
+  it('adds heat on warm tile and decays on floor moves', () => {
+    const s = makeState(['S.W.'])
+    step(s, { dx: 1 })
+    expect(s.heat).toBe(0) // decayed from 0
+    step(s, { dx: 1 })
+    expect(s.heat).toBe(25)
+    step(s, { dx: 1 })
+    expect(s.heat).toBe(22)
+  })
+
+  it('caps heat at HEAT_MAX', () => {
+    const s = makeState(['S.W.W.W.W'])
+    // step onto warm tiles repeatedly (they trigger once each)
+    step(s, { dx: 1 }); step(s, { dx: 1 })
+    step(s, { dx: 1 }); step(s, { dx: 1 })
+    step(s, { dx: 1 }); step(s, { dx: 1 })
+    step(s, { dx: 1 }); step(s, { dx: 1 })
+    expect(s.heat).toBeLessThanOrEqual(100)
+  })
+
+  it('tracks maxCombo across a run', () => {
+    const s = makeState(['S.WWW'])
+    step(s, { dx: 1 }); step(s, { dx: 1 })
+    step(s, { dx: 1 }); step(s, { dx: 1 })
+    expect(s.combo).toBe(3)
+    expect(s.maxCombo).toBe(3)
+  })
+})
+
+describe('level-complete summary', () => {
+  it('is null while playing and present when won', () => {
+    const s = makeState(['S.G'])
+    expect(snapshot(s).summary).toBeNull()
+    step(s, { dx: 1 }); step(s, { dx: 1 })
+    const snap = snapshot(s)
+    expect(snap.summary).not.toBeNull()
+    expect(snap.summary!.status).toBe('won')
+    expect(snap.summary!.score).toBe(s.score)
+    expect(snap.summary!.ticks).toBe(2)
+    expect(snap.summary!.maxCombo).toBe(0)
   })
 })

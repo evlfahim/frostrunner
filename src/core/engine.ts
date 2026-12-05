@@ -53,6 +53,10 @@ export function generateGrid(seed: number, width: number, height: number): Grid 
   return { width, height, tiles }
 }
 
+export const HEAT_MAX = 100
+export const HEAT_PER_WARM = 25
+export const HEAT_DECAY = 3
+
 export function createGame(seed = 1, width = 12, height = 7): GameState {
   const grid = generateGrid(seed, width, height)
   const mid = Math.floor(height / 2)
@@ -65,6 +69,7 @@ export function createGame(seed = 1, width = 12, height = 7): GameState {
     score: 0,
     heat: 0,
     combo: 0,
+    maxCombo: 0,
     status: 'playing',
     frostMelted: 0,
   }
@@ -108,14 +113,16 @@ export function step(state: GameState, input: StepInput = {}): GameState {
   state.runner = { x: nx, y: ny }
   state.tick++
   state.score += 1
+  state.heat = Math.max(0, state.heat - HEAT_DECAY)
 
   if (target.type === 'warm' && !target.triggered) {
     target.triggered = true
     const melted = meltAdjacentFrost(state, nx, ny)
     state.frostMelted += melted
     state.score += melted * 10
-    state.heat += 1
+    state.heat = Math.min(HEAT_MAX, state.heat + HEAT_PER_WARM)
     state.combo += 1
+    state.maxCombo = Math.max(state.maxCombo, state.combo)
   } else if (target.type === 'warm') {
     // Re-stepping on a triggered warm tile: no extra melt
   } else {
@@ -130,13 +137,26 @@ export function step(state: GameState, input: StepInput = {}): GameState {
   return state
 }
 
+export function buildSummary(state: GameState) {
+  return {
+    status: state.status,
+    score: state.score,
+    ticks: state.tick,
+    frostMelted: state.frostMelted,
+    maxCombo: state.maxCombo,
+    heat: state.heat,
+  }
+}
+
 export function snapshot(state: GameState) {
   return {
     seed: state.seed,
     tick: state.tick,
     score: state.score,
     heat: state.heat,
+    heatMax: HEAT_MAX,
     combo: state.combo,
+    maxCombo: state.maxCombo,
     status: state.status,
     runner: { ...state.runner },
     grid: {
@@ -145,5 +165,6 @@ export function snapshot(state: GameState) {
       tiles: state.grid.tiles.map((t) => ({ ...t })),
     },
     frostMelted: state.frostMelted,
+    summary: state.status === 'won' ? buildSummary(state) : null,
   }
 }

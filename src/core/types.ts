@@ -31,6 +31,8 @@ export interface GameState {
   status: GameStatus
   /** count of frost tiles melted so far */
   frostMelted: number
+  /** highest combo reached this run */
+  maxCombo: number
 }
 
 export interface StepInput {
@@ -38,14 +40,27 @@ export interface StepInput {
   dy?: number
 }
 
+export interface LevelSummary {
+  status: GameStatus
+  score: number
+  ticks: number
+  frostMelted: number
+  maxCombo: number
+  heat: number
+}
+
 export interface GameSnapshot {
   seed: number
   tick: number
   score: number
   heat: number
+  heatMax: number
   combo: number
+  maxCombo: number
   status: GameStatus
   runner: Runner
   grid: Grid
   frostMelted: number
+  /** present once the level is complete (won) */
+  summary: LevelSummary | null
 }
