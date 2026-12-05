@@ -1,10 +1,13 @@
-import { createGame, step, snapshot } from '../core/engine'
+import { step, snapshot } from '../core/engine'
+import { createLevelGame } from '../core/levels'
+import { loadBestRun, saveBestRun, type BestRun } from '../core/persistence'
 import type { GameState, GameSnapshot, StepInput } from '../core/types'
+import type { StorageLike } from '../core/persistence'
 
 export interface GameUIOptions {
   seed?: number
-  width?: number
-  height?: number
+  level?: number
+  storage?: StorageLike | null
 }
 
 /** DOM renderer for the FrostRunner core. Framework-free. */
@@ -16,10 +19,19 @@ export class GameUI {
   private dpadEl!: HTMLElement
   private statusEl!: HTMLElement
   private onKeyDown = (e: KeyboardEvent) => this.handleKey(e)
+  private seed: number
+  private level: number
+  private storage: StorageLike | null
+  private best: BestRun | null
+  private savedThisRun = false
 
   constructor(root: HTMLElement, opts: GameUIOptions = {}) {
     this.root = root
-    this.state = createGame(opts.seed ?? 1, opts.width ?? 12, opts.height ?? 7)
+    this.seed = opts.seed ?? 1
+    this.level = opts.level ?? 1
+    this.storage = opts.storage === undefined ? (typeof localStorage !== 'undefined' ? localStorage : null) : opts.storage
+    this.best = loadBestRun(this.storage)
+    this.state = createLevelGame(this.seed, this.level)
     this.build()
     this.render()
     window.addEventListener('keydown', this.onKeyDown)
@@ -29,9 +41,30 @@ export class GameUI {
     window.removeEventListener('keydown', this.onKeyDown)
   }
 
-  restart(seed?: number) {
-    this.state = createGame(seed ?? this.state.seed, this.state.grid.width, this.state.grid.height)
+  restart() {
+    this.state = createLevelGame(this.seed, this.level)
+    this.savedThisRun = false
     this.render()
+  }
+
+  nextLevel() {
+    this.level += 1
+    this.state = createLevelGame(this.seed, this.level)
+    this.savedThisRun = false
+    this.render()
+  }
+
+  private maybeSaveBest() {
+    if (this.savedThisRun) return
+    if (this.state.status !== 'won') return
+    this.savedThisRun = true
+    this.best = saveBestRun(this.storage, {
+      score: this.state.score,
+      ticks: this.state.tick,
+      level: this.level,
+      seed: this.seed,
+      date: new Date().toISOString(),
+    })
   }
 
   private handleKey(e: KeyboardEvent) {
@@ -49,6 +82,7 @@ export class GameUI {
 
   private move(input: StepInput) {
     step(this.state, input)
+    this.maybeSaveBest()
     this.render()
   }
 
@@ -65,6 +99,8 @@ export class GameUI {
       <div class="hud-item"><span class="hud-label">Score</span><span class="hud-value">${snap.score}</span></div>
       <div class="hud-item"><span class="hud-label">Combo</span><span class="hud-value">x${snap.combo}</span></div>
       <div class="hud-item"><span class="hud-label">Ticks</span><span class="hud-value">${snap.tick}</span></div>
+      <div class="hud-item"><span class="hud-label">Level</span><span class="hud-value">${this.level}</span></div>
+      <div class="hud-item"><span class="hud-label">Best</span><span class="hud-value">${this.best?.score ?? 0}</span></div>
       <div class="hud-item heat-item">
         <span class="hud-label">Heat</span>
         <div class="heat-bar" role="meter" aria-valuemin="0" aria-valuemax="${snap.heatMax}" aria-valuenow="${snap.heat}" aria-label="Heat">
@@ -93,7 +129,7 @@ export class GameUI {
 
   private renderStatus(snap: GameSnapshot) {
     if (snap.status === 'won') {
-      this.statusEl.textContent = `Level complete! Score ${snap.score}`
+      this.statusEl.textContent = `Level ${this.level} complete! Score ${snap.score}`
       this.statusEl.dataset.status = 'won'
     } else {
       this.statusEl.textContent = ''
@@ -106,6 +142,7 @@ export class GameUI {
       <div class="game-shell">
         <header class="game-header">
           <h1>FrostRunner</h1>
+          <button class="btn" id="fr-next" type="button">Next level</button>
           <button class="btn" id="fr-restart" type="button">Restart</button>
         </header>
         <div class="hud" id="fr-hud"></div>
@@ -125,6 +162,7 @@ export class GameUI {
     this.statusEl = this.root.querySelector('#fr-status')!
     this.dpadEl = this.root.querySelector('#fr-dpad')!
     this.root.querySelector('#fr-restart')!.addEventListener('click', () => this.restart())
+    this.root.querySelector('#fr-next')!.addEventListener('click', () => this.nextLevel())
     this.dpadEl.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest('.dpad-btn') as HTMLElement | null
       if (!btn) return
