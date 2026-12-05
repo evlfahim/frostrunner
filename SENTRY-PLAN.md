@@ -41,5 +41,5 @@ Expose src/core as a framework-free module with a small API (createGame, step, i
 - [x] 13. Ensure the start tile is always floor (not frost) and verify the goal is reachable through non-frost tiles before accepting a level
 - [x] 14. Wire 'lost' status on heat exhaustion: in src/core/engine.ts set status='lost' when heat meter hits zero (or is exhausted), add a failing test in tests/, run npm test
 - [x] 15. Wire 'lost' status on no-move deadlock: set status='lost' when the runner has no valid moves (all adjacent tiles frost/blocked), add a test, run npm test
-- [ ] 16. Verify UI renders the 'lost' state and run npm test && npm run build
+- [x] 16. Verify UI renders the 'lost' state and run npm test && npm run build
 - [ ] 17. Document no-input step() behavior and combo reset rules in the README
