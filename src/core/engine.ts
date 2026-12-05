@@ -119,6 +119,7 @@ export function step(state: GameState, input: StepInput = {}): GameState {
     return state
   }
 
+  const heatBefore = state.heat
   state.runner = { x: nx, y: ny }
   state.tick++
   state.score += 1
@@ -141,6 +142,9 @@ export function step(state: GameState, input: StepInput = {}): GameState {
   if (target.type === 'goal') {
     state.status = 'won'
     state.score += 100
+  } else if (state.status === 'playing' && heatBefore > 0 && state.heat === 0) {
+    // Heat exhausted by decay (and not refilled by a warm tile) -> lost
+    state.status = 'lost'
   } else if (state.status === 'playing' && !hasLegalMove(state)) {
     // No legal moves remain: heat/path exhausted -> lost
     state.status = 'lost'

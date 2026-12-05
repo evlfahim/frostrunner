@@ -223,3 +223,27 @@ describe('lost status', () => {
     expect(s.status).toBe('playing')
   })
 })
+
+describe('heat exhaustion', () => {
+  it('sets lost when heat decays to zero after being positive', () => {
+    const s = makeState(['S.W.F'])
+    s.heat = 3
+    step(s, { dx: 1 }) // floor move: heat decays 3 -> 0
+    expect(s.heat).toBe(0)
+    expect(s.status).toBe('lost')
+  })
+
+  it('does not set lost when heat is already zero at start of move', () => {
+    const s = makeState(['S.F'])
+    step(s, { dx: 1 }) // heat stays 0 (was already 0)
+    expect(s.status).toBe('playing')
+  })
+
+  it('does not set lost when a warm tile refills heat before decay hits zero', () => {
+    const s = makeState(['SW'])
+    s.heat = 3
+    step(s, { dx: 1 }) // warm tile: heat decays 3->0 then refills to 25
+    expect(s.heat).toBe(25)
+    expect(s.status).toBe('playing')
+  })
+})
