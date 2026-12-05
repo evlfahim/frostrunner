@@ -82,3 +82,24 @@ Persistence is injectable: pass any object with `getItem`/`setItem` (e.g.
 Uses the Okabe-Ito color-blind-safe palette (frost `#56b4e9`, warm `#e69f00`,
 goal `#009e73`) with non-color shape cues (diagonal stripes for frost, radial dot
 for warm) and respects `prefers-reduced-motion`.
+
+## Engine behavior notes
+
+### No-input `step()`
+
+Calling `step(state)` (or `step(state, {})` / `step(state, { dx: 0, dy: 0 })`) is a
+**no-op**: the game does not advance — no tick is consumed, no heat decays, no combo
+changes, and the runner does not move. The state is returned unchanged. This lets the
+UI poll the engine without advancing the simulation.
+
+### Combo reset rules
+
+- Stepping onto a **warm** tile that has not been triggered yet increments `combo`
+  (and `maxCombo`), refills heat, and melts adjacent frost.
+- Stepping onto an already-triggered warm tile does **not** increment the combo and
+  does **not** re-melt frost; the combo is left unchanged.
+- Stepping onto a plain floor or goal tile resets `combo` to `0`.
+- Frost-blocked or out-of-bounds moves do not change the combo at all (no tick is
+  consumed).
+- Combo is only meaningful while `status === 'playing'`; once the game is won or lost,
+  `step()` returns the state unchanged.
